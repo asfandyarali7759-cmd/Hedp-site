@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HEDP — Higher Education Digital Platform | University ERP System</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <!-- SplitType for Text Animations -->
+    <script src="https://unpkg.com/split-type"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                        'playfair': ['Playfair Display', 'serif'],
+                        'mono': ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        'brand': {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                            950: '#0f1d4a',
+                        },
+                        'accent': {
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        },
+                        'dark': {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #1e293b; overflow-x: hidden; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        /* Preloader */
+        .preloader {
+            position: fixed; inset: 0; z-index: 9999;
+            background: #0f172a;
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+        .preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .preloader-bar {
+            width: 200px; height: 3px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; margin-top: 24px;
+        }
+        .preloader-bar-fill {
+            height: 100%; width: 0%; background: linear-gradient(90deg, #3b82f6, #60a5fa); border-radius: 3px;
+            animation: preloaderFill 1.8s ease-in-out forwards;
+        }
+        @keyframes preloaderFill { to { width: 100%; } }
+
+        /* Floating Particles */
+        .particle {
+            position: absolute; border-radius: 50%; pointer-events: none; opacity: 0.15;
+        }
+
+        /* Glass Effect */
+        .glass {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .glass-dark {
+            background: rgba(15,23,42,0.8);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #1e40af, #3b82f6, #60a5fa);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .gradient-text-gold {
+            background: linear-gradient(135deg, #ca8a04, #eab308, #facc15);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Card Hover Effects */
+        .feature-card {
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative; overflow: hidden;
+        }
+        .feature-card::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(59,130,246,0.05), rgba(59,130,246,0));
+            opacity: 0; transition: opacity 0.4s;
+        }
+        .feature-card:hover::before { opacity: 1; }
+        .feature-card:hover { transform: translateY(-8px); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15); }
+
+        /* Service Tab */
+        .service-tab { transition: all 0.3s ease; cursor: pointer; }
+        .service-tab.active { background: #1e40af; color: white; box-shadow: 0 10px 25px -5px rgba(30,64,175,0.4); }
+        .service-tab:not(.active):hover { background: #eff6ff; }
+
+        /* FAQ Accordion */
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.4s ease; }
+        .faq-answer.open { max-height: 300px; }
+        .faq-icon { transition: transform 0.3s ease; }
+        .faq-icon.rotated { transform: rotate(45deg); }
+
+        /* Floating Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .float-anim { animation: float 6s ease-in-out infinite; }
+        .float-anim-delay { animation: float 6s ease-in-out 2s infinite; }
+        .float-anim-delay-2 { animation: float 6s ease-in-out 4s infinite; }
+
+        /* Pulse Ring */
+        @keyframes pulseRing {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .pulse-ring::after {
+            content: ''; position: absolute; inset: -8px;
+            border: 2px solid #3b82f6; border-radius: 50%;
+            animation: pulseRing 2s ease-out infinite;
+        }
+
+        /* Grid Pattern */
+        .grid-pattern {
+            background-image: linear-gradient(rgba(59,130,246,0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(59,130,246,0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Counter Animation */
+        .counter { font-variant-numeric: tabular-nums; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 1000;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: all 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-content {
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .modal-overlay.active .modal-content { transform: scale(1) translateY(0); }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 32px; right: 32px; z-index: 2000;
+            transform: translateX(120%); transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .toast.show { transform: translateX(0); }
+
+        /* Marquee */
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .marquee-track { animation: marquee 30s linear infinite; }
+
+        /* Reveal Animation Base */
+        .reveal { opacity: 0; transform: translateY(40px); }
+
+        /* Typing Cursor */
+        .typing-cursor::after {
+            content: '|'; animation: blink 1s step-end infinite; color: #3b82f6;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* Navbar scroll state */
+        .navbar-scrolled {
+            background: rgba(255,255,255,0.95) !important;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.08) !important;
+            border-bottom: 1px solid rgba(0,0,0,0.05) !important;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .mobile-menu.open { transform: translateX(0); }
+
+        /* Stats Counter Bar */
+        .stat-bar {
+            height: 4px; background: #e2e8f0; border-radius: 4px; overflow: hidden;
+        }
+        .stat-bar-fill {
+            height: 100%; border-radius: 4px;
+            background: linear-gradient(90deg, #1e40af, #3b82f6);
+            width: 0%; transition: width 1.5s ease;
+        }
+
+        /* Login Form Focus */
+        .login-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+        }
+
+        /* Hero Orb */
+        .hero-orb {
+            position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3;
+        }
+
+        /* Timeline */
+        .timeline-line {
+            position: absolute; left: 24px; top: 0; bottom: 0; width: 2px;
+            background: linear-gradient(to bottom, #3b82f6, #93c5fd, transparent);
+        }
+        .timeline-dot {
+            position: absolute; left: 16px; width: 18px; height: 18px;
+            background: #3b82f6; border: 3px solid #eff6ff; border-radius: 50%; z-index: 1;
+        }
+
+        /* Module Icon Container */
+        .module-icon {
+            width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            transition: all 0.3s;
+        }
+        .feature-card:hover .module-icon {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white;
+        }
+        .feature-card:hover .module-icon i { color: white !important; }
+
+        /* Screenshot Mockup */
+        .screenshot-mockup {
+            border-radius: 12px; overflow: hidden;
+            box-shadow: 0 25px 60px -15px rgba(0,0,0,0.3);
+            border: 8px solid #1e293b;
+            position: relative;
+        }
+        .screenshot-mockup::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 32px;
+            background: #334155; display: flex; align-items: center; padding: 0 12px; gap: 6px;
+        }
+        .screenshot-dot {
+            width: 10px; height: 10px; border-radius: 50%; display: inline-block;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem !important; }
+            .section-title { font-size: 2rem !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== PRELOADER ===== -->
+<div class="preloader" id="preloader">
+    <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-400 flex items-center justify-center">
+            <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+        </div>
+        <span class="text-white text-xl font-semibold tracking-tight">HEDP</span>
+    </div>
+    <div class="preloader-bar"><div class="preloader-bar-fill"></div></div>
+    <p class="text-dark-400 text-xs mt-3 tracking-widest uppercase font-mono">Loading Platform</p>
+</div>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500" style="background: transparent;">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <!-- Logo -->
+        <a href="#home" class="flex items-center gap-3 group">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-400 flex items-center justify-center shadow-lg shadow-brand-500/30 group-hover:shadow-brand-500/50 transition-shadow">
+                <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+                <span class="text-lg font-bold tracking-tight text-dark-900">HEDP</span>
+                <span class="hidden sm:block text-[10px] text-dark-400 tracking-widest uppercase font-mono -mt-1">University ERP</span>
+            </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <div class="hidden lg:flex items-center gap-1">
+            <a href="#home" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-dark-600 hover:text-brand-700 hover:bg-brand-50 transition-all">Home</a>
+            <a href="#about" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-dark-600 hover:text-brand-700 hover:bg-brand-50 transition-all">About</a>
+            <a href="#features" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-dark-600 hover:text-brand-700 hover:bg-brand-50 transition-all">Features</a>
+            <a href="#modules" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-dark-600 hover:text-brand-700 hover:bg-brand-50 transition-all">Modules</a>
+            <a href="#services" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-dark-600 hover:text-brand-700 hover:bg-brand-50 transition-all">Services</a>
+            <a href="#howto" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-dark-600 hover:text-brand-700 hover:bg-brand-50 transition-all">Getting Started</a>
+            <a href="#faq" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-dark-600 hover:text-brand-700 hover:bg-brand-50 transition-all">FAQ</a>
+            <a href="#contact" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-dark-600 hover:text-brand-700 hover:bg-brand-50 transition-all">Contact</a>
+        </div>
+
+        <!-- CTA Buttons -->
+        <div class="hidden lg:flex items-center gap-3">
+            <button onclick="openLoginModal()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-dark-700 border border-dark-200 hover:border-brand-300 hover:text-brand-700 hover:bg-brand-50 transition-all">
+                Sign In
+            </button>
+            <a href="#contact" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-brand-700 to-brand-500 hover:from-brand-800 hover:to-brand-600 shadow-lg shadow-brand-500/30 hover:shadow-brand-500/50 transition-all">
+                Get Access
+            </a>
+        </div>
+
+        <!-- Mobile Hamburger -->
+        <button id="mobileToggle" class="lg:hidden w-10 h-10 rounded-xl flex items-center justify-center hover:bg-dark-100 transition-colors">
+            <i data-lucide="menu" class="w-5 h-5 text-dark-700"></i>
+        </button>
+    </div>
+</nav>
+
+<!-- ===== MOBILE MENU ===== -->
+<div id="mobileMenu" class="mobile-menu fixed inset-y-0 right-0 w-80 max-w-full z-50 bg-white shadow-2xl">
+    <div class="p-6">
+        <div class="flex items-center justify-between mb-8">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-600 to-brand-400 flex items-center justify-center">
+                    <i data-lucide="graduation-cap" class="w-5 h-5 text-white"></i>
+                </div>
+                <span class="font-bold text-dark-900">HEDP</span>
+            </div>
+            <button id="mobileClose" class="w-10 h-10 rounded-xl flex items-center justify-center hover:bg-dark-100 transition-colors">
+                <i data-lucide="x" class="w-5 h-5 text-dark-700"></i>
+            </button>
+        </div>
+        <div class="flex flex-col gap-1">
+            <a href="#home" class="mobile-link px-4 py-3 rounded-xl text-dark-600 hover:bg-brand-50 hover:text-brand-700 font-medium transition-all">Home</a>
+            <a href="#about" class="mobile-link px-4 py-3 rounded-xl text-dark-600 hover:bg-brand-50 hover:text-brand-700 font-medium transition-all">About</a>
+            <a href="#features" class="mobile-link px-4 py-3 rounded-xl text-dark-600 hover:bg-brand-50 hover:text-brand-700 font-medium transition-all">Features</a>
+            <a href="#modules" class="mobile-link px-4 py-3 rounded-xl text-dark-600 hover:bg-brand-50 hover:text-brand-700 font-medium transition-all">Modules</a>
+            <a href="#services" class="mobile-link px-4 py-3 rounded-xl text-dark-600 hover:bg-brand-50 hover:text-brand-700 font-medium transition-all">Services</a>
+            <a href="#howto" class="mobile-link px-4 py-3 rounded-xl text-dark-600 hover:bg-brand-50 hover:text-brand-700 font-medium transition-all">Getting Started</a>
+            <a href="#faq" class="mobile-link px-4 py-3 rounded-xl text-dark-600 hover:bg-brand-50 hover:text-brand-700 font-medium transition-all">FAQ</a>
+            <a href="#contact" class="mobile-link px-4 py-3 rounded-xl text-dark-600 hover:bg-brand-50 hover:text-brand-700 font-medium transition-all">Contact</a>
+        </div>
+        <div class="mt-8 flex flex-col gap-3">
+            <button onclick="openLoginModal()" class="w-full px-5 py-3 rounded-xl text-sm font-semibold text-dark-700 border border-dark-200 hover:border-brand-300 transition-all">Sign In</button>
+            <a href="#contact" class="w-full px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-brand-700 to-brand-500 text-center">Get Access</a>
+        </div>
+    </div>
+</div>
+<div id="mobileOverlay" class="fixed inset-0 bg-black/30 z-40 opacity-0 invisible transition-all" onclick="closeMobileMenu()"></div>
+
+<!-- ===== HERO SECTION ===== -->
+<section id="home" class="relative min-h-screen flex items-center overflow-hidden">
+    <!-- Background Orbs -->
+    <div class="hero-orb w-[600px] h-[600px] bg-brand-400 -top-40 -right-40" id="orb1"></div>
+    <div class="hero-orb w-[400px] h-[400px] bg-brand-600 bottom-20 -left-20" id="orb2"></div>
+    <div class="hero-orb w-[300px] h-[300px] bg-accent-400 top-1/2 right-1/3 opacity-10" id="orb3"></div>
+
+    <!-- Grid Pattern -->
+    <div class="absolute inset-0 grid-pattern opacity-50"></div>
+
+    <!-- Floating Particles -->
+    <div id="particles" class="absolute inset-0 pointer-events-none"></div>
+
+    <div class="relative max-w-7xl mx-auto px-6 py-32 w-full">
+        <div class="grid lg:grid-cols-2 gap-16 items-center">
+            <!-- Left Content -->
+            <div>
+                <div class="reveal inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-50 border border-brand-100 mb-8">
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                    <span class="text-xs font-semibold text-brand-700 tracking-wide uppercase">SAP-Powered ERP Platform</span>
+                </div>
+
+                <h1 class="hero-title reveal text-5xl lg:text-7xl font-bold tracking-tight text-dark-900 leading-[1.05] mb-6">
+                    Higher Education
+                    <span class="block gradient-text">Digital Platform</span>
+                </h1>
+
+                <p class="reveal text-lg text-dark-500 leading-relaxed max-w-lg mb-10">
+                    A comprehensive university management system built on SAP Fiori. Streamline academics, finance, HR, and administration — all from one intelligent platform.
+                </p>
+
+                <div class="reveal flex flex-wrap gap-4 mb-12">
+                    <button onclick="openLoginModal()" class="group px-8 py-4 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-brand-700 to-brand-500 hover:from-brand-800 hover:to-brand-600 shadow-xl shadow-brand-500/30 hover:shadow-brand-500/50 transition-all flex items-center gap-2">
+                        Launch Portal
+                        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                    <a href="#about" class="group px-8 py-4 rounded-2xl text-sm font-bold text-dark-700 bg-white border border-dark-200 hover:border-brand-300 hover:text-brand-700 shadow-lg shadow-dark-200/50 transition-all flex items-center gap-2">
+                        <i data-lucide="play-circle" class="w-4 h-4"></i>
+                        Explore Features
+                    </a>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="reveal grid grid-cols-3 gap-6">
+                    <div>
+                        <div class="text-3xl font-bold text-dark-900 counter" data-target="15000">0</div>
+                        <div class="text-xs text-dark-400 mt-1 uppercase tracking-wider font-medium">Active Users</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-dark-900 counter" data-target="24">0</div>
+                        <div class="text-xs text-dark-400 mt-1 uppercase tracking-wider font-medium">SAP Modules</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-dark-900 counter" data-target="99">0</div>
+                        <div class="text-xs text-dark-400 mt-1 uppercase tracking-wider font-medium">% Uptime</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Dashboard Mockup -->
+            <div class="reveal relative hidden lg:block">
+                <div class="screenshot-mockup float-anim">
+                    <div class="bg-dark-800 h-8 flex items-center px-4 gap-2">
+                        <span class="screenshot-dot" style="background:#ef4444"></span>
+                        <span class="screenshot-dot" style="background:#eab308"></span>
+                        <span class="screenshot-dot" style="background:#22c55e"></span>
+                        <span class="text-[10px] text-dark-400 ml-4 font-mono">hedp.tmcltd.com:7000/sap/bc/ui2/flp</span>
+                    </div>
+                    <img src="https://picsum.photos/seed/sap-fiori-dashboard/800/500.jpg" alt="SAP Fiori Dashboard" class="w-full h-auto block">
+                    <!-- Overlay UI Elements -->
+                    <div class="absolute top-12 left-4 right-4 glass-dark rounded-lg p-3 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center">
+                            <i data-lucide="search" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <span class="text-white/60 text-xs">Search apps, reports, transactions...</span>
+                    </div>
+                </div>
+
+                <!-- Floating Cards -->
+                <div class="absolute -bottom-6 -left-6 glass rounded-2xl p-4 shadow-xl float-anim-delay">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-600"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-semibold text-dark-800">Exam Results</div>
+                            <div class="text-xs text-dark-400">Published Successfully</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="absolute -top-4 -right-4 glass rounded-2xl p-4 shadow-xl float-anim-delay-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-brand-100 flex items-center justify-center">
+                            <i data-lucide="users" class="w-5 h-5 text-brand-600"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-semibold text-dark-800">1,247 Online</div>
+                            <div class="text-xs text-dark-400">Active Now</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
+        <span class="text-[10px] text-dark-400 uppercase tracking-widest font-mono">Scroll</span>
+        <i data-lucide="chevron-down" class="w-4 h-4 text-dark-400"></i>
+    </div>
+</section>
+
+<!-- ===== TRUSTED BY MARQUEE ===== -->
+<section class="py-8 bg-white border-y border-dark-100 overflow-hidden">
+    <div class="flex items-center">
+        <div class="marquee-track flex items-center gap-16 whitespace-nowrap">
+            <span class="text-dark-300 font-semibold text-sm tracking-wider uppercase">SAP Certified</span>
+            <span class="text-dark-200">●</span>
+            <span class="text-dark-300 font-semibold text-sm tracking-wider uppercase">TMC Ltd Implementation Partner</span>
+            <span class="text-dark-200">●</span>
+            <span class="text-dark-300 font-semibold text-sm tracking-wider uppercase">SAP S/4HANA</span>
+            <span class="text-dark-200">●</span>
+            <span class="text-dark-300 font-semibold text-sm tracking-wider uppercase">SAP Fiori Launchpad</span>
+            <span class="text-dark-200">●</span>
+            <span class="text-dark-300 font-semibold text-sm tracking-wider uppercase">University ERP</span>
+            <span class="text-dark-200">●</span>
+            <span class="text-dark-300 font-semibold text-sm tracking-wider uppercase">Higher Education Digital Platform</span>
+            <span class="text-dark-200">●</span>
+            <span class="text-dark-300 font-semibold text-sm tracking-wider uppercase">SAP Certified</span>
+            <span class="text-dark-200">●</span>
+            <span class="text-dark-300 font-semibold text-sm tracking-wider uppercase">TMC Ltd Implementation Partner</span>
+            <span class="text-dark-200">●</span>
+            <span class="text-dark-300 font-semibold text-sm tracking-wider uppercase">SAP S/4HANA</span>
+            <span class="text-dark-200">●</span>
+            <span class="text-dark-300 font-semibold text-sm tracking-wider uppercase">SAP Fiori Launchpad</span>
+            <span class="text-dark-200">●</span>
+            <span class="text-dark-300 font-semibold text-sm tracking-wider uppercase">University ERP</span>
+            <span class="text-dark-200">●</span>
+            <span class="text-dark-300 font-semibold text-sm tracking-wider uppercase">Higher Education Digital Platform</span>
+            <span class="text-dark-200">●</span>
+        </div>
+    </div>
+</section>
+
+<!-- ===== ABOUT SECTION ===== -->
+<section id="about" class="py-24 lg:py-32 bg-white relative overflow-hidden">
+    <div class="absolute top-0 right-0 w-96 h-96 bg-brand-50 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl opacity-50"></div>
+    <div class="max-w-7xl mx-auto px-6 relative">
+        <div class="grid lg:grid-cols-2 gap-16 items-center">
+            <!-- Left: Image -->
+            <div class="reveal relative">
+                <div class="rounded-3xl overflow-hidden shadow-2xl">
+                    <img src="https://picsum.photos/seed/university-campus-modern/700/500.jpg" alt="University Campus" class="w-full h-[500px] object-cover">
+                </div>
+                <!-- Overlay Stats Card -->
+                <div class="absolute -bottom-8 -right-8 bg-white rounded-2xl p-6 shadow-xl border border-dark-100 max-w-[240px]">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-brand-100 flex items-center justify-center">
+                            <i data-lucide="shield-check" class="w-6 h-6 text-brand-600"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-dark-900">10+</div>
+                    </div>
+                    <p class="text-sm text-dark-500">Years of seamless ERP operations across university departments</p>
+                </div>
+            </div>
+
+            <!-- Right: Content -->
+            <div>
+                <div class="reveal inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-100 mb-6">
+                    <span class="text-[10px] font-bold text-brand-700 tracking-widest uppercase">About HEDP</span>
+                </div>
+
+                <h2 class="section-title reveal text-4xl lg:text-5xl font-bold tracking-tight text-dark-900 leading-tight mb-6">
+                    Transforming University
+                    <span class="gradient-text">Operations Digitally</span>
+                </h2>
+
+                <p class="reveal text-dark-500 leading-relaxed mb-6">
+                    The Higher Education Digital Platform (HEDP) is a comprehensive SAP-based ERP solution implemented by TMC Ltd, designed specifically for universities. It integrates all core processes — from student admissions to graduation, fee management to payroll — into a single unified system.
+                </p>
+
+                <p class="reveal text-dark-500 leading-relaxed mb-8">
+                    Built on SAP S/4HANA with the SAP Fiori Launchpad interface, HEDP delivers a modern, responsive user experience accessible from any device. The platform ensures real-time data availability, process automation, and data-driven decision making for university leadership.
+                </p>
+
+                <!-- Key Points -->
+                <div class="reveal space-y-4 mb-8">
+                    <div class="flex items-start gap-3">
+                        <div class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <i data-lucide="check" class="w-3.5 h-3.5 text-green-600"></i>
+                        </div>
+                        <p class="text-dark-600 text-sm">SAP S/4HANA backend with Fiori Launchpad frontend for intuitive navigation</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <i data-lucide="check" class="w-3.5 h-3.5 text-green-600"></i>
+                        </div>
+                        <p class="text-dark-600 text-sm">Role-based access control for Students, Faculty, Staff, and Administrators</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <i data-lucide="check" class="w-3.5 h-3.5 text-green-600"></i>
+                        </div>
+                        <p class="text-dark-600 text-sm">Real-time analytics and dashboards for data-driven university management</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <i data-lucide="check" class="w-3.5 h-3.5 text-green-600"></i>
+                        </div>
+                        <p class="text-dark-600 text-sm">Secure, cloud-ready infrastructure with 99.9% uptime guarantee</p>
+                    </div>
+                </div>
+
+                <a href="#features" class="reveal inline-flex items-center gap-2 text-brand-700 font-semibold text-sm hover:gap-3 transition-all">
+                    Explore All Features
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FEATURES SECTION ===== -->
+<section id="features" class="py-24 lg:py-32 bg-dark-50 relative overflow-hidden">
+    <div class="absolute inset-0 grid-pattern opacity-30"></div>
+    <div class="max-w-7xl mx-auto px-6 relative">
+        <!-- Section Header -->
+        <div class="text-center max-w-3xl mx-auto mb-16">
+            <div class="reveal inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-100 mb-6">
+                <span class="text-[10px] font-bold text-brand-700 tracking-widest uppercase">Core Features</span>
+            </div>
+            <h2 class="section-title reveal text-4xl lg:text-5xl font-bold tracking-tight text-dark-900 leading-tight mb-6">
+                Everything Your University
+                <span class="gradient-text">Needs in One Place</span>
+            </h2>
+            <p class="reveal text-dark-500 leading-relaxed">
+                HEDP covers every aspect of university management with specialized SAP modules designed for the education sector.
+            </p>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Feature 1 -->
+            <div class="feature-card reveal bg-white rounded-2xl p-8 border border-dark-100">
+                <div class="module-icon mb-5">
+                    <i data-lucide="user-plus" class="w-7 h-7 text-brand-600"></i>
+                </div>
+                <h3 class="text-lg font-bold text-dark-900 mb-2">Student Admissions</h3>
+                <p class="text-sm text-dark-500 leading-relaxed">Online application processing, merit list generation, counseling management, and automated admission confirmation workflows.</p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="feature-card reveal bg-white rounded-2xl p-8 border border-dark-100">
+                <div class="module-icon mb-5">
+                    <i data-lucide="book-open" class="w-7 h-7 text-brand-600"></i>
+                </div>
+                <h3 class="text-lg font-bold text-dark-900 mb-2">Academic Management</h3>
+                <p class="text-sm text-dark-500 leading-relaxed">Course registration, timetable scheduling, attendance tracking, grade management, and transcript generation.</p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="feature-card reveal bg-white rounded-2xl p-8 border border-dark-100">
+                <div class="module-icon mb-5">
+                    <i data-lucide="indian-rupee" class="w-7 h-7 text-brand-600"></i>
+                </div>
+                <h3 class="text-lg font-bold text-dark-900 mb-2">Fee & Finance</h3>
+                <p class="text-sm text-dark-500 leading-relaxed">Online fee collection, payment gateway integration, fee waivers, refunds, and comprehensive financial reporting.</p>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="feature-card reveal bg-white rounded-2xl p-8 border border-dark-100">
+                <div class="module-icon mb-5">
+                    <i data-lucide="clipboard-check" class="w-7 h-7 text-brand-600"></i>
+                </div>
+                <h3 class="text-lg font-bold text-dark-900 mb-2">Examination System</h3>
+                <p class="text-sm text-dark-500 leading-relaxed">Exam form filling, hall ticket generation, marks entry, result processing, and GPA/CGPA calculation.</p>
+            </div>
+
+            <!-- Feature 5 -->
+            <div class="feature-card reveal bg-white rounded-2xl p-8 border border-dark-100">
+                <div class="module-icon mb-5">
+                    <i data-lucide="users" class="w-7 h-7 text-brand-600"></i>
+                </div>
+                <h3 class="text-lg font-bold text-dark-900 mb-2">HR & Payroll</h3>
+                <p class="text-sm text-dark-500 leading-relaxed">Employee lifecycle management, payroll processing, leave management, performance appraisals, and recruitment.</p>
+            </div>
+
+            <!-- Feature 6 -->
+            <div class="feature-card reveal bg-white rounded-2xl p-8 border border-dark-100">
+                <div class="module-icon mb-5">
+                    <i data-lucide="bar-chart-3" class="w-7 h-7 text-brand-600"></i>
+                </div>
+                <h3 class="text-lg font-bold text-dark-900 mb-2">Analytics & Reports</h3>
+                <p class="text-sm text-dark-500 leading-relaxed">Real-time dashboards, custom report builder, predictive analytics, and data visualization for leadership decisions.</p>
+            </div>
+
+            <!-- Feature 7 -->
+            <div class="feature-card reveal bg-white rounded-2xl p-8 border border-dark-100">
+                <div class="module-icon mb-5">
+                    <i data-lucide="library" class="w-7 h-7 text-brand-600"></i>
+                </div>
+                <h3 class="text-lg font-bold text-dark-900 mb-2">Library Management</h3>
+                <p class="text-sm text-dark-500 leading-relaxed">Book cataloging, issue/return tracking, digital resources, fines management, and OPAC search system.</p>
+            </div>
+
+            <!-- Feature 8 -->
+            <div class="feature-card reveal bg-white rounded-2xl p-8 border border-dark-100">
+                <div class="module-icon mb-5">
+                    <i data-lucide="building-2" class="w-7 h-7 text-brand-600"></i>
+                </div>
+                <h3 class="text-lg font-bold text-dark-900 mb-2">Asset & Inventory</h3>
+                <p class="text-sm text-dark-500 leading-relaxed">Equipment tracking, procurement management, warehouse inventory, depreciation calculation, and asset auditing.</p>
+            </div>
+
+            <!-- Feature 9 -->
+            <div class="feature-card reveal bg-white rounded-2xl p-8 border border-dark-100">
+                <div class="module-icon mb-5">
+                    <i data-lucide="message-square" class="w-7 h-7 text-brand-600"></i>
+                </div>
+                <h3 class="text-lg font-bold text-dark-900 mb-2">Communication Hub</h3>
+                <p class="text-sm text-dark-500 leading-relaxed">SMS/Email notifications, announcements, grievance management, parent portals, and alumni communication.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== MODULES SHOWCASE ===== -->
+<section id="modules" class="py-24 lg:py-32 bg-dark-900 relative overflow-hidden">
+    <!-- Background Effects -->
+    <div class="absolute inset-0 grid-pattern opacity-5"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-brand-600 rounded-full blur-[200px] opacity-10"></div>
+
+    <div class="max-w-7xl mx-auto px-6 relative">
+        <!-- Section Header -->
+        <div class="text-center max-w-3xl mx-auto mb-16">
+            <div class="reveal inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 mb-6">
+                <span class="text-[10px] font-bold text-brand-400 tracking-widest uppercase">SAP Modules</span>
+            </div>
+            <h2 class="section-title reveal text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight mb-6">
+                Powered by
+                <span class="text-brand-400">SAP S/4HANA</span>
+            </h2>
+            <p class="reveal text-dark-400 leading-relaxed">
+                Enterprise-grade SAP modules customized for higher education, delivering unmatched reliability and scalability.
+            </p>
+        </div>
+
+        <!-- SAP Modules Grid -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="reveal group p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-brand-500/30 transition-all cursor-default">
+                <div class="text-3xl font-mono font-bold text-brand-400 mb-2">MM</div>
+                <h4 class="text-white font-semibold mb-1">Materials Management</h4>
+                <p class="text-dark-400 text-xs leading-relaxed">Procurement, inventory, vendor management for university supplies</p>
+            </div>
+            <div class="reveal group p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-brand-500/30 transition-all cursor-default">
+                <div class="text-3xl font-mono font-bold text-brand-400 mb-2">FI</div>
+                <h4 class="text-white font-semibold mb-1">Financial Accounting</h4>
+                <p class="text-dark-400 text-xs leading-relaxed">General ledger, accounts payable/receivable, financial statements</p>
+            </div>
+            <div class="reveal group p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-brand-500/30 transition-all cursor-default">
+                <div class="text-3xl font-mono font-bold text-brand-400 mb-2">CO</div>
+                <h4 class="text-white font-semibold mb-1">Controlling</h4>
+                <p class="text-dark-400 text-xs leading-relaxed">Cost centers, internal orders, budgeting, and profitability analysis</p>
+            </div>
+            <div class="reveal group p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-brand-500/30 transition-all cursor-default">
+                <div class="text-3xl font-mono font-bold text-brand-400 mb-2">HR</div>
+                <h4 class="text-white font-semibold mb-1">Human Resources</h4>
+                <p class="text-dark-400 text-xs leading-relaxed">Employee data, payroll, time management, organizational management</p>
+            </div>
+            <div class="reveal group p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-brand-500/30 transition-all cursor-default">
+                <div class="text-3xl font-mono font-bold text-brand-400 mb-2">SD</div>
+                <h4 class="text-white font-semibold mb-1">Sales & Distribution</h4>
+                <p class="text-dark-400 text-xs leading-relaxed">Student service billing, fee plans, scholarship management</p>
+            </div>
+            <div class="reveal group p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-brand-500/30 transition-all cursor-default">
+                <div class="text-3xl font-mono font-bold text-brand-400 mb-2">PP</div>
+                <h4 class="text-white font-semibold mb-1">Production Planning</h4>
+                <p class="text-dark-400 text-xs leading-relaxed">Academic scheduling, resource planning, capacity management</p>
+            </div>
+            <div class="reveal group p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-brand-500/30 transition-all cursor-default">
+                <div class="text-3xl font-mono font-bold text-brand-400 mb-2">PM</div>
+                <h4 class="text-white font-semibold mb-1">Plant Maintenance</h4>
+                <p class="text-dark-400 text-xs leading-relaxed">Campus facility management, work orders, preventive maintenance</p>
+            </div>
+            <div class="reveal group p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-brand-500/30 transition-all cursor-default">
+                <div class="text-3xl font-mono font-bold text-brand-400 mb-2">WF</div>
+                <h4 class="text-white font-semibold mb-1">Workflow</h4>
+                <p class="text-dark-400 text-xs leading-relaxed">Automated approval processes, notifications, and business workflows</p>
+            </div>
+        </div>
+
+        <!-- Platform Stats -->
+        <div class="reveal mt-16 grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="text-center p-6 rounded-2xl bg-white/5 border border-white/10">
+                <div class="text-3xl font-bold text-white counter" data-target="50000">0</div>
+                <div class="text-xs text-dark-400 mt-2 uppercase tracking-wider">Transactions/Day</div>
+            </div>
+            <div class="text-center p-6 rounded-2xl bg-white/5 border border-white/10">
+                <div class="text-3xl font-bold text-white"><span class="counter" data-target="99">0</span>.9%</div>
+                <div class="text-xs text-dark-400 mt-2 uppercase tracking-wider">System Uptime</div>
+            </div>
+            <div class="text-center p-6 rounded-2xl bg-white/5 border border-white/10">
+                <div class="text-3xl font-bold text-white counter" data-target="200">0</div>
+                <div class="text-xs text-dark-400 mt-2 uppercase tracking-wider">Fiori Apps</div>
+            </div>
+            <div class="text-center p-6 rounded-2xl bg-white/5 border border-white/10">
+                <div class="text-3xl font-bold text-white"><span class="counter" data-target="256">0</span>-bit</div>
+                <div class="text-xs text-dark-400 mt-2 uppercase tracking-wider">SSL Encryption</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SERVICES SECTION ===== -->
+<section id="services" class="py-24 lg:py-32 bg-white relative overflow-hidden">
+    <div class="absolute bottom-0 left-0 w-96 h-96 bg-brand-50 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl opacity-50"></div>
+    <div class="max-w-7xl mx-auto px-6 relative">
+        <!-- Section Header -->
+        <div class="text-center max-w-3xl mx-auto mb-12">
+            <div class="reveal inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-100 mb-6">
+                <span class="text-[10px] font-bold text-brand-700 tracking-widest uppercase">User Services</span>
+            </div>
+            <h2 class="section-title reveal text-4xl lg:text-5xl font-bold tracking-tight text-dark-900 leading-tight mb-6">
+                Tailored for Every
+                <span class="gradient-text">User Role</span>
+            </h2>
+            <p class="reveal text-dark-500 leading-relaxed">
+                HEDP provides role-specific dashboards and functionalities to meet the unique needs of each user group.
+            </p>
+        </div>
+
+        <!-- Service Tabs -->
+        <div class="reveal flex flex-wrap justify-center gap-3 mb-12">
+            <button class="service-tab active px-6 py-3 rounded-xl text-sm font-semibold border border-dark-200" data-tab="students">
+                <span class="flex items-center gap-2"><i data-lucide="graduation-cap" class="w-4 h-4"></i> Students</span>
+            </button>
+            <button class="service-tab px-6 py-3 rounded-xl text-sm font-semibold text-dark-600 border border-dark-200" data-tab="faculty">
+                <span class="flex items-center gap-2"><i data-lucide="briefcase" class="w-4 h-4"></i> Faculty</span>
+            </button>
+            <button class="service-tab px-6 py-3 rounded-xl text-sm font-semibold text-dark-600 border border-dark-200" data-tab="staff">
+                <span class="flex items-center gap-2"><i data-lucide="settings" class="w-4 h-4"></i> Staff</span>
+            </button>
+            <button class="service-tab px-6 py-3 rounded-xl text-sm font-semibold text-dark-600 border border-dark-200" data-tab="admin">
+                <span class="flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4"></i> Administrators</span>
+            </button>
+            <button class="service-tab px-6 py-3 rounded-xl text-sm font-semibold text-dark-600 border border-dark-200" data-tab="parents">
+                <span class="flex items-center gap-2"><i data-lucide="heart" class="w-4 h-4"></i> Parents</span>
+            </button>
+        </div>
+
+        <!-- Tab Content -->
+        <div id="tabContent">
+            <!-- Students Tab -->
+            <div class="tab-panel active" data-panel="students">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold text-dark-900 mb-4">Student Portal</h3>
+                        <p class="text-dark-500 leading-relaxed mb-6">Access all academic services from enrollment to graduation through a personalized dashboard.</p>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Online course registration & drop/add</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">View attendance, grades & transcripts</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Online fee payment & receipt download</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Exam form submission & hall tickets</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Library account & digital resources access</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Hostel room allocation & complaints</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-2xl overflow-hidden shadow-xl">
+                        <img src="https://picsum.photos/seed/student-portal-laptop/700/500.jpg" alt="Student Portal" class="w-full h-[400px] object-cover">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Faculty Tab -->
+            <div class="tab-panel hidden" data-panel="faculty">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold text-dark-900 mb-4">Faculty Dashboard</h3>
+                        <p class="text-dark-500 leading-relaxed mb-6">Empower faculty with tools for teaching, research tracking, and student mentoring.</p>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Attendance marking (bulk & individual)</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Marks/grade entry & result processing</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Timetable view & class schedule management</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Research publication & project tracking</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Mentee management & advisory reports</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Leave application & self-service HR</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-2xl overflow-hidden shadow-xl">
+                        <img src="https://picsum.photos/seed/faculty-teaching/700/500.jpg" alt="Faculty Dashboard" class="w-full h-[400px] object-cover">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff Tab -->
+            <div class="tab-panel hidden" data-panel="staff">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold text-dark-900 mb-4">Staff Self-Service</h3>
+                        <p class="text-dark-500 leading-relaxed mb-6">Streamline administrative tasks and HR processes for all university staff members.</p>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Pay slip viewing & tax documents</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Leave application & approval tracking</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Travel requisition & expense claims</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Pension & PF account details</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Training nominations & skill development</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-2xl overflow-hidden shadow-xl">
+                        <img src="https://picsum.photos/seed/office-staff-work/700/500.jpg" alt="Staff Self-Service" class="w-full h-[400px] object-cover">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Tab -->
+            <div class="tab-panel hidden" data-panel="admin">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold text-dark-900 mb-4">Administration Control</h3>
+                        <p class="text-dark-500 leading-relaxed mb-6">Complete control over all university operations with enterprise-grade admin tools.</p>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">User role management & access control</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Academic calendar & semester configuration</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Budget allocation & financial oversight</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Institutional analytics & KPI dashboards</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Audit trails & compliance reporting</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">System configuration & integration management</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-2xl overflow-hidden shadow-xl">
+                        <img src="https://picsum.photos/seed/admin-dashboard-data/700/500.jpg" alt="Admin Control" class="w-full h-[400px] object-cover">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parents Tab -->
+            <div class="tab-panel hidden" data-panel="parents">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold text-dark-900 mb-4">Parent Portal</h3>
+                        <p class="text-dark-500 leading-relaxed mb-6">Keep parents informed and engaged with their ward's academic progress.</p>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Real-time attendance notifications</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Exam results & academic performance view</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Fee payment status & online payment</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">Teacher remarks & feedback access</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-dark-50">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-brand-600 flex-shrink-0"></i>
+                                <span class="text-sm text-dark-700">SMS & email alerts for important events</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-2xl overflow-hidden shadow-xl">
+                        <img src="https://picsum.photos/seed/parent-child-education/700/500.jpg" alt="Parent Portal" class="w-full h-[400px] object-cover">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== HOW TO / GETTING STARTED ===== -->
+<section id="howto" class="py-24 lg:py-32 bg-dark-50 relative overflow-hidden">
+    <div class="absolute inset-0 grid-pattern opacity-30"></div>
+    <div class="max-w-7xl mx-auto px-6 relative">
+        <!-- Section Header -->
+        <div class="text-center max-w-3xl mx-auto mb-16">
+            <div class="reveal inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-100 mb-6">
+                <span class="text-[10px] font-bold text-brand-700 tracking-widest uppercase">Getting Started</span>
+            </div>
+            <h2 class="section-title reveal text-4xl lg:text-5xl font-bold tracking-tight text-dark-900 leading-tight mb-6">
+                Access HEDP in
+                <span class="gradient-text">4 Simple Steps</span>
+            </h2>
+        </div>
+
+        <!-- Timeline Steps -->
+        <div class="max-w-3xl mx-auto relative">
+            <div class="timeline-line hidden md:block"></div>
+
+            <!-- Step 1 -->
+            <div class="reveal relative pl-16 md:pl-20 pb-12">
+                <div class="timeline-dot hidden md:block" style="top: 6px;"></div>
+                <div class="absolute left-0 md:left-0 top-0 w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-brand-500/30">1</div>
+                <div class="bg-white rounded-2xl p-6 border border-dark-100 shadow-sm">
+                    <h3 class="text-lg font-bold text-dark-900 mb-2">Receive Your Credentials</h3>
+                    <p class="text-sm text-dark-500 leading-relaxed">Your university IT department provides your SAP username (usually your employee/student ID) and initial password via official email.</p>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="reveal relative pl-16 md:pl-20 pb-12">
+                <div class="timeline-dot hidden md:block" style="top: 6px;"></div>
+                <div class="absolute left-0 md:left-0 top-0 w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-brand-500/30">2</div>
+                <div class="bg-white rounded-2xl p-6 border border-dark-100 shadow-sm">
+                    <h3 class="text-lg font-bold text-dark-900 mb-2">Access the Fiori Launchpad</h3>
+                    <p class="text-sm text-dark-500 leading-relaxed">Open your browser and navigate to the HEDP portal URL. We recommend using Google Chrome or Microsoft Edge for the best Fiori experience.</p>
+                    <div class="mt-3 px-4 py-2.5 bg-dark-900 rounded-xl flex items-center gap-2">
+                        <i data-lucide="globe" class="w-4 h-4 text-brand-400 flex-shrink-0"></i>
+                        <code class="text-xs text-brand-300 font-mono truncate">https://hedp.tmcltd.com:7000/sap/bc/ui2/flp</code>
+                        <button onclick="copyUrl()" class="ml-auto flex-shrink-0 text-dark-400 hover:text-white transition-colors" title="Copy URL">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="reveal relative pl-16 md:pl-20 pb-12">
+                <div class="timeline-dot hidden md:block" style="top: 6px;"></div>
+                <div class="absolute left-0 md:left-0 top-0 w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-brand-500/30">3</div>
+                <div class="bg-white rounded-2xl p-6 border border-dark-100 shadow-sm">
+                    <h3 class="text-lg font-bold text-dark-900 mb-2">Sign In & Change Password</h3>
+                    <p class="text-sm text-dark-500 leading-relaxed">Enter your SAP credentials. On first login, you'll be prompted to change your password and set up security questions for password recovery.</p>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="reveal relative pl-16 md:pl-20">
+                <div class="timeline-dot hidden md:block" style="top: 6px;"></div>
+                <div class="absolute left-0 md:left-0 top-0 w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-brand-500/30">4</div>
+                <div class="bg-white rounded-2xl p-6 border border-dark-100 shadow-sm">
+                    <h3 class="text-lg font-bold text-dark-900 mb-2">Explore Your Dashboard</h3>
+                    <p class="text-sm text-dark-500 leading-relaxed">Your personalized Fiori Launchpad displays all authorized apps and tiles. Customize your home screen, pin frequently used apps, and start using the system.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Requirements -->
+        <div class="reveal mt-16 max-w-4xl mx-auto">
+            <h3 class="text-xl font-bold text-dark-900 text-center mb-8">System Requirements</h3>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-2xl p-6 border border-dark-100 text-center">
+                    <i data-lucide="monitor" class="w-8 h-8 text-brand-600 mx-auto mb-3"></i>
+                    <h4 class="font-semibold text-dark-900 mb-2 text-sm">Browser</h4>
+                    <p class="text-xs text-dark-500">Chrome 90+, Edge 90+, Firefox 88+, Safari 14+</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-dark-100 text-center">
+                    <i data-lucide="wifi" class="w-8 h-8 text-brand-600 mx-auto mb-3"></i>
+                    <h4 class="font-semibold text-dark-900 mb-2 text-sm">Network</h4>
+                    <p class="text-xs text-dark-500">Minimum 2 Mbps, campus LAN or VPN for remote</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-dark-100 text-center">
+                    <i data-lucide="smartphone" class="w-8 h-8 text-brand-600 mx-auto mb-3"></i>
+                    <h4 class="font-semibold text-dark-900 mb-2 text-sm">Mobile</h4>
+                    <p class="text-xs text-dark-500">Responsive design works on Android 10+ & iOS 14+</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== TESTIMONIALS / STATS ===== -->
+<section class="py-24 lg:py-32 bg-white relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="reveal bg-gradient-to-br from-brand-900 via-brand-800 to-dark-900 rounded-3xl p-12 lg:p-16 relative overflow-hidden">
+            <!-- Background Pattern -->
+            <div class="absolute inset-0 grid-pattern opacity-5"></div>
+            <div class="absolute top-0 right-0 w-80 h-80 bg-brand-500 rounded-full blur-[120px] opacity-20"></div>
+
+            <div class="relative grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 mb-6">
+                        <span class="text-[10px] font-bold text-brand-300 tracking-widest uppercase">Platform Impact</span>
+                    </div>
+                    <h2 class="text-3xl lg:text-4xl font-bold text-white leading-tight mb-6">
+                        Transforming University Operations with Data
+                    </h2>
+                    <p class="text-brand-200/70 leading-relaxed mb-8">
+                        Since implementation, HEDP has significantly improved operational efficiency across all departments, reducing manual processes by 80% and enabling real-time decision making.
+                    </p>
+                    <button onclick="openLoginModal()" class="px-8 py-4 rounded-2xl text-sm font-bold text-brand-900 bg-white hover:bg-brand-50 shadow-xl transition-all flex items-center gap-2">
+                        Access Platform
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-6">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-brand-200 font-medium">Process Digitization</span>
+                            <span class="text-sm text-white font-bold">95%</span>
+                        </div>
+                        <div class="stat-bar" style="background: rgba(255,255,255,0.1);">
+                            <div class="stat-bar-fill" data-width="95" style="background: linear-gradient(90deg, #60a5fa, #facc15);"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-brand-200 font-medium">User Satisfaction</span>
+                            <span class="text-sm text-white font-bold">92%</span>
+                        </div>
+                        <div class="stat-bar" style="background: rgba(255,255,255,0.1);">
+                            <div class="stat-bar-fill" data-width="92" style="background: linear-gradient(90deg, #60a5fa, #facc15);"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-brand-200 font-medium">Manual Process Reduction</span>
+                            <span class="text-sm text-white font-bold">80%</span>
+                        </div>
+                        <div class="stat-bar" style="background: rgba(255,255,255,0.1);">
+                            <div class="stat-bar-fill" data-width="80" style="background: linear-gradient(90deg, #60a5fa, #facc15);"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-brand-200 font-medium">Report Generation Speed</span>
+                            <span class="text-sm text-white font-bold">88%</span>
+                        </div>
+                        <div class="stat-bar" style="background: rgba(255,255,255,0.1);">
+                            <div class="stat-bar-fill" data-width="88" style="background: linear-gradient(90deg, #60a5fa, #facc15);"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-brand-200 font-medium">Data Accuracy Improvement</span>
+                            <span class="text-sm text-white font-bold">97%</span>
+                        </div>
+                        <div class="stat-bar" style="background: rgba(255,255,255,0.1);">
+                            <div class="stat-bar-fill" data-width="97" style="background: linear-gradient(90deg, #60a5fa, #facc15);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FAQ SECTION ===== -->
+<section id="faq" class="py-24 lg:py-32 bg-dark-50 relative overflow-hidden">
+    <div class="absolute inset-0 grid-pattern opacity-30"></div>
+    <div class="max-w-3xl mx-auto px-6 relative">
+        <!-- Section Header -->
+        <div class="text-center mb-16">
+            <div class="reveal inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-100 mb-6">
+                <span class="text-[10px] font-bold text-brand-700 tracking-widest uppercase">FAQ</span>
+            </div>
+            <h2 class="section-title reveal text-4xl lg:text-5xl font-bold tracking-tight text-dark-900 leading-tight mb-6">
+                Frequently Asked
+                <span class="gradient-text">Questions</span>
+            </h2>
+        </div>
+
+        <!-- FAQ Items -->
+        <div class="reveal space-y-4" id="faqContainer">
+            <div class="faq-item bg-white rounded-2xl border border-dark-100 overflow-hidden">
+                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left" onclick="toggleFaq(this)">
+                    <span class="text-sm font-semibold text-dark-900 pr-4">How do I get my HEDP login credentials?</span>
+                    <i data-lucide="plus" class="w-5 h-5 text-dark-400 flex-shrink-0 faq-icon"></i>
+                </button>
+                <div class="faq-answer px-6">
+                    <p class="text-sm text-dark-500 leading-relaxed pb-6">Your login credentials are provided by your university's IT department. Students receive credentials after admission confirmation, while faculty and staff receive them during onboarding. If you haven't received your credentials, contact the IT Help Desk at the numbers listed on this page.</p>
+                </div>
+            </div>
+
+            <div class="faq-item bg-white rounded-2xl border border-dark-100 overflow-hidden">
+                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left" onclick="toggleFaq(this)">
+                    <span class="text-sm font-semibold text-dark-900 pr-4">Can I access HEDP from my mobile phone?</span>
+                    <i data-lucide="plus" class="w-5 h-5 text-dark-400 flex-shrink-0 faq-icon"></i>
+                </button>
+                <div class="faq-answer px-6">
+                    <p class="text-sm text-dark-500 leading-relaxed pb-6">Yes! HEDP is built on SAP Fiori, which is fully responsive. You can access all features from your mobile browser (Chrome, Safari, Edge). For the best mobile experience, we recommend adding the portal to your home screen as a web app. Some universities also provide the SAP Fiori Client app for enhanced mobile access.</p>
+                </div>
+            </div>
+
+            <div class="faq-item bg-white rounded-2xl border border-dark-100 overflow-hidden">
+                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left" onclick="toggleFaq(this)">
+                    <span class="text-sm font-semibold text-dark-900 pr-4">I forgot my password. How do I reset it?</span>
+                    <i data-lucide="plus" class="w-5 h-5 text-dark-400 flex-shrink-0 faq-icon"></i>
+                </button>
+                <div class="faq-answer px-6">
+                    <p class="text-sm text-dark-500 leading-relaxed pb-6">Click on "Forgot Password" on the login page. You can reset your password using your security questions (set during first login) or via the OTP sent to your registered email/phone. If you face issues, contact the IT Help Desk for manual password reset.</p>
+                </div>
+            </div>
+
+            <div class="faq-item bg-white rounded-2xl border border-dark-100 overflow-hidden">
+                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left" onclick="toggleFaq(this)">
+                    <span class="text-sm font-semibold text-dark-900 pr-4">What should I do if the portal is not loading?</span>
+                    <i data-lucide="plus" class="w-5 h-5 text-dark-400 flex-shrink-0 faq-icon"></i>
+                </button>
+                <div class="faq-answer px-6">
+                    <p class="text-sm text-dark-500 leading-relaxed pb-6">First, check your internet connection and ensure you're using a supported browser. Clear your browser cache and cookies. If accessing from off-campus, ensure you're connected to the university VPN. If the issue persists, check the university's IT status page or contact the Help Desk — the system may be under scheduled maintenance.</p>
+                </div>
+            </div>
+
+            <div class="faq-item bg-white rounded-2xl border border-dark-100 overflow-hidden">
+                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left" onclick="toggleFaq(this)">
+                    <span class="text-sm font-semibold text-dark-900 pr-4">Is my data secure on HEDP?</span>
+                    <i data-lucide="plus" class="w-5 h-5 text-dark-400 flex-shrink-0 faq-icon"></i>
+                </button>
+                <div class="faq-answer px-6">
+                    <p class="text-sm text-dark-500 leading-relaxed pb-6">Absolutely. HEDP uses 256-bit SSL encryption for all data transmission. The platform employs SAP's enterprise-grade security with role-based access control, data encryption at rest, comprehensive audit logging, and regular security assessments. Access is restricted to authorized university members only.</p>
+                </div>
+            </div>
+
+            <div class="faq-item bg-white rounded-2xl border border-dark-100 overflow-hidden">
+                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left" onclick="toggleFaq(this)">
+                    <span class="text-sm font-semibold text-dark-900 pr-4">Who do I contact for technical support?</span>
+                    <i data-lucide="plus" class="w-5 h-5 text-dark-400 flex-shrink-0 faq-icon"></i>
+                </button>
+                <div class="faq-answer px-6">
+                    <p class="text-sm text-dark-500 leading-relaxed pb-6">For technical issues, contact the university IT Help Desk. For SAP-specific issues or bugs, you can also reach out to TMC Ltd support. All contact details are available in the Contact section below. For urgent issues during exams or admissions, dedicated support lines are activated.</p>
+                </div>
+            </div>
+
+            <div class="faq-item bg-white rounded-2xl border border-dark-100 overflow-hidden">
+                <button class="faq-toggle w-full flex items-center justify-between p-6 text-left" onclick="toggleFaq(this)">
+                    <span class="text-sm font-semibold text-dark-900 pr-4">Can parents access the system?</span>
+                    <i data-lucide="plus" class="w-5 h-5 text-dark-400 flex-shrink-0 faq-icon"></i>
+                </button>
+                <div class="faq-answer px-6">
+                    <p class="text-sm text-dark-500 leading-relaxed pb-6">Yes, HEDP includes a Parent Portal module. Parents receive separate login credentials linked to their ward's profile. They can view attendance, exam results, fee status, and receive SMS/email notifications. Contact your ward's department to request parent portal access.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CONTACT SECTION ===== -->
+<section id="contact" class="py-24 lg:py-32 bg-white relative overflow-hidden">
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-brand-50 rounded-full -translate-y-1/2 blur-3xl opacity-50"></div>
+    <div class="max-w-7xl mx-auto px-6 relative">
+        <!-- Section Header -->
+        <div class="text-center max-w-3xl mx-auto mb-16">
+            <div class="reveal inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-100 mb-6">
+                <span class="text-[10px] font-bold text-brand-700 tracking-widest uppercase">Contact Us</span>
+            </div>
+            <h2 class="section-title reveal text-4xl lg:text-5xl font-bold tracking-tight text-dark-900 leading-tight mb-6">
+                Need Help?
+                <span class="gradient-text">Get in Touch</span>
+            </h2>
+            <p class="reveal text-dark-500 leading-relaxed">
+                Our support team is available during working hours to assist you with any queries related to HEDP.
+            </p>
+        </div>
+
+        <div class="grid lg:grid-cols-5 gap-8">
+            <!-- Contact Cards -->
+            <div class="lg:col-span-2 space-y-4">
+                <!-- Phone -->
+                <div class="reveal feature-card bg-dark-50 rounded-2xl p-6 border border-dark-100">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-brand-100 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="phone" class="w-5 h-5 text-brand-600"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-dark-900 mb-1 text-sm">Help Desk (IT Support)</h4>
+                            <a href="tel:+911234567890" class="text-brand-600 font-medium text-sm hover:text-brand-700 transition-colors">+91-123-456-7890</a>
+                            <br>
+                            <a href="tel:+911234567891" class="text-brand-600 font-medium text-sm hover:text-brand-700 transition-colors">+91-123-456-7891</a>
+                            <p class="text-xs text-dark-400 mt-1">Mon–Sat: 9:00 AM – 6:00 PM</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="reveal feature-card bg-dark-50 rounded-2xl p-6 border border-dark-100">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-brand-100 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="mail" class="w-5 h-5 text-brand-600"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-dark-900 mb-1 text-sm">Email Support</h4>
+                            <a href="mailto:hedp-support@university.edu.in" class="text-brand-600 font-medium text-sm hover:text-brand-700 transition-colors break-all">hedp-support@university.edu.in</a>
+                            <br>
+                            <a href="mailto:it-helpdesk@university.edu.in" class="text-brand-600 font-medium text-sm hover:text-brand-700 transition-colors break-all">it-helpdesk@university.edu.in</a>
+                            <p class="text-xs text-dark-400 mt-1">Response within 24 hours</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TMC Support -->
+                <div class="reveal feature-card bg-dark-50 rounded-2xl p-6 border border-dark-100">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-accent-100 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="headphones" class="w-5 h-5 text-accent-600"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-dark-900 mb-1 text-sm">TMC Ltd (SAP Partner)</h4>
+                            <a href="tel:+919876543210" class="text-brand-600 font-medium text-sm hover:text-brand-700 transition-colors">+91-987-654-3210</a>
+                            <br>
+                            <a href="mailto:sap-support@tmcltd.com" class="text-brand-600 font-medium text-sm hover:text-brand-700 transition-colors break-all">sap-support@tmcltd.com</a>
+                            <p class="text-xs text-dark-400 mt-1">For SAP-specific issues</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location -->
+                <div class="reveal feature-card bg-dark-50 rounded-2xl p-6 border border-dark-100">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-brand-100 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="map-pin" class="w-5 h-5 text-brand-600"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-dark-900 mb-1 text-sm">IT Cell Location</h4>
+                            <p class="text-sm text-dark-500">University IT Cell, Admin Block, Ground Floor</p>
+                            <p class="text-xs text-dark-400 mt-1">Walk-in: Mon–Fri, 10:00 AM – 4:00 PM</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <!-- 
+                PHP/MySQL Integration Note:
+                This form should POST to a PHP file (e.g., contact_handler.php) that:
+                1. Validates all fields using filter_var()
+                2. Sanitizes inputs to prevent SQL injection
+                3. Inserts into MySQL table: contacts(id, name, email, phone, role, subject, message, created_at)
+                4. Sends email notification using PHPMailer
+                5. Returns JSON response for AJAX handling
+                
+                MySQL Table:
+                CREATE TABLE contacts (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    name VARCHAR(100) NOT NULL,
+                    email VARCHAR(150) NOT NULL,
+                    phone VARCHAR(20),
+                    role ENUM('student','faculty','staff','admin','parent','other') NOT NULL,
+                    subject VARCHAR(200) NOT NULL,
+                    message TEXT NOT NULL,
+                    status ENUM('open','in_progress','resolved') DEFAULT 'open',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+            -->
+            <div class="reveal lg:col-span-3">
+                <form id="contactForm" class="bg-dark-50 rounded-3xl p-8 lg:p-10 border border-dark-100" onsubmit="handleContactSubmit(event)">
+                    <div class="grid md:grid-cols-2 gap-5 mb-5">
+                        <div>
+                            <label class="block text-xs font-semibold text-dark-700 uppercase tracking-wider mb-2">Full Name *</label>
+                            <input type="text" name="name" required placeholder="Enter your full name" class="login-input w-full px-4 py-3 rounded-xl border border-dark-200 bg-white text-sm text-dark-900 outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-dark-700 uppercase tracking-wider mb-2">Email Address *</label>
+                            <input type="email" name="email" required placeholder="your.email@university.edu.in" class="login-input w-full px-4 py-3 rounded-xl border border-dark-200 bg-white text-sm text-dark-900 outline-none transition-all">
+                        </div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-5 mb-5">
+                        <div>
+                            <label class="block text-xs font-semibold text-dark-700 uppercase tracking-wider mb-2">Phone Number</label>
+                            <input type="tel" name="phone" placeholder="+91-XXXXXXXXXX" class="login-input w-full px-4 py-3 rounded-xl border border-dark-200 bg-white text-sm text-dark-900 outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-dark-700 uppercase tracking-wider mb-2">I am a... *</label>
+                            <select name="role" required class="login-input w-full px-4 py-3 rounded-xl border border-dark-200 bg-white text-sm text-dark-900 outline-none transition-all appearance-none cursor-pointer">
+                                <option value="" disabled selected>Select your role</option>
+                                <option value="student">Student</option>
+                                <option value="faculty">Faculty Member</option>
+                                <option value="staff">Staff Member</option>
+                                <option value="admin">Administrator</option>
+                                <option value="parent">Parent</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-5">
+                        <label class="block text-xs font-semibold text-dark-700 uppercase tracking-wider mb-2">Subject *</label>
+                        <input type="text" name="subject" required placeholder="Brief subject of your query" class="login-input w-full px-4 py-3 rounded-xl border border-dark-200 bg-white text-sm text-dark-900 outline-none transition-all">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-xs font-semibold text-dark-700 uppercase tracking-wider mb-2">Message *</label>
+                        <textarea name="message" required rows="5" placeholder="Describe your issue or query in detail..." class="login-input w-full px-4 py-3 rounded-xl border border-dark-200 bg-white text-sm text-dark-900 outline-none transition-all resize-none"></textarea>
+                    </div>
+                    <button type="submit" id="contactSubmitBtn" class="w-full px-8 py-4 rounded-2xl text-sm font-bold text-white bg-gradient-to-r from-brand-700 to-brand-500 hover:from-brand-800 hover:to-brand-600 shadow-lg shadow-brand-500/30 hover:shadow-brand-500/50 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        Submit Support Request
+                    </button>
+                    <p class="text-xs text-dark-400 text-center mt-4">We typically respond within 24 working hours</p>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CTA SECTION ===== -->
+<section class="py-20 bg-dark-900 relative overflow-hidden">
+    <div class="absolute inset-0 grid-pattern opacity-5"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-600 rounded-full blur-[200px] opacity-10"></div>
+    <div class="max-w-4xl mx-auto px-6 text-center relative">
+        <h2 class="reveal text-3xl lg:text-5xl font-bold text-white leading-tight mb-6">
+            Ready to Experience
+            <span class="text-brand-400">Digital University?</span>
+        </h2>
+        <p class="reveal text-dark-400 leading-relaxed mb-10 max-w-2xl mx-auto">
+            Login to HEDP now and access all your university services from one unified platform. No more standing in queues, no more paper forms.
+        </p>
+        <div class="reveal flex flex-wrap justify-center gap-4">
+            <button onclick="openLoginModal()" class="group px-10 py-4 rounded-2xl text-sm font-bold text-dark-900 bg-white hover:bg-brand-50 shadow-xl transition-all flex items-center gap-2">
+                Launch HEDP Portal
+                <i data-lucide="external-link" class="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+            </button>
+            <a href="#contact" class="px-10 py-4 rounded-2xl text-sm font-bold text-white border border-white/20 hover:bg-white/10 transition-all">
+                Contact Support
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="bg-dark-950 pt-16 pb-8">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+            <!-- Column 1: Brand -->
+            <div>
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-400 flex items-center justify-center">
+                        <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold text-white">HEDP</span>
+                        <span class="block text-[10px] text-dark-500 tracking-widest uppercase font-mono -mt-0.5">University ERP</span>
+                    </div>
+                </div>
+                <p class="text-sm text-dark-400 leading-relaxed mb-6">
+                    Higher Education Digital Platform — A comprehensive SAP-based ERP system transforming university operations through digital innovation.
+                </p>
+                <div class="flex items-center gap-3">
+                    <a href="#" class="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center hover:bg-brand-600 hover:border-brand-600 transition-all">
+                        <i data-lucide="facebook" class="w-4 h-4 text-dark-400 hover:text-white"></i>
+                    </a>
+                    <a href="#" class="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center hover:bg-brand-600 hover:border-brand-600 transition-all">
+                        <i data-lucide="twitter" class="w-4 h-4 text-dark-400 hover:text-white"></i>
+                    </a>
+                    <a href="#" class="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center hover:bg-brand-600 hover:border-brand-600 transition-all">
+                        <i data-lucide="linkedin" class="w-4 h-4 text-dark-400 hover:text-white"></i>
+                    </a>
+                    <a href="#" class="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center hover:bg-brand-600 hover:border-brand-600 transition-all">
+                        <i data-lucide="youtube" class="w-4 h-4 text-dark-400 hover:text-white"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Column 2: Quick Links -->
+            <div>
+                <h4 class="text-sm font-semibold text-white uppercase tracking-wider mb-6">Quick Links</h4>
+                <ul class="space-y-3">
+                    <li><a href="#home" class="text-sm text-dark-400 hover:text-brand-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i>Home</a></li>
+                    <li><a href="#about" class="text-sm text-dark-400 hover:text-brand-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i>About HEDP</a></li>
+                    <li><a href="#features" class="text-sm text-dark-400 hover:text-brand-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i>Features</a></li>
+                    <li><a href="#modules" class="text-sm text-dark-400 hover:text-brand-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i>SAP Modules</a></li>
+                    <li><a href="#services" class="text-sm text-dark-400 hover:text-brand-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i>User Services</a></li>
+                    <li><a href="#howto" class="text-sm text-dark-400 hover:text-brand-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i>Getting Started</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 3: Resources -->
+            <div>
+                <h4 class="text-sm font-semibold text-white uppercase tracking-wider mb-6">Resources</h4>
+                <ul class="space-y-3">
+                    <li><a href="#faq" class="text-sm text-dark-400 hover:text-brand-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i>FAQ</a></li>
+                    <li><a href="#" class="text-sm text-dark-400 hover:text-brand-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i>User Manual (PDF)</a></li>
+                    <li><a href="#" class="text-sm text-dark-400 hover:text-brand-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i>Video Tutorials</a></li>
+                    <li><a href="#" class="text-sm text-dark-400 hover:text-brand-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i>System Status</a></li>
+                    <li><a href="#" class="text-sm text-dark-400 hover:text-brand-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i>Maintenance Schedule</a></li>
+                    <li><a href="#contact" class="text-sm text-dark-400 hover:text-brand-400 transition-colors flex items-center gap-2"><i data-lucide="chevron-right" class="w-3 h-3"></i>Contact Support</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 4: Contact Summary -->
+            <div>
+                <h4 class="text-sm font-semibold text-white uppercase tracking-wider mb-6">Contact Info</h4>
+                <div class="space-y-4">
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="phone" class="w-4 h-4 text-brand-400 mt-0.5 flex-shrink-0"></i>
+                        <div>
+                            <p class="text-sm text-dark-300">+91-123-456-7890</p>
+                            <p class="text-sm text-dark-300">+91-123-456-7891</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="mail" class="w-4 h-4 text-brand-400 mt-0.5 flex-shrink-0"></i>
+                        <div>
+                            <p class="text-sm text-dark-300 break-all">hedp-support@university.edu.in</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="clock" class="w-4 h-4 text-brand-400 mt-0.5 flex-shrink-0"></i>
+                        <div>
+                            <p class="text-sm text-dark-300">Mon – Sat</p>
+                            <p class="text-sm text-dark-400">9:00 AM – 6:00 PM</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-brand-400 mt-0.5 flex-shrink-0"></i>
+                        <p class="text-sm text-dark-300">IT Cell, Admin Block, University Campus</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Bottom -->
+        <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-dark-500">
+                © 2025 Higher Education Digital Platform (HEDP). All rights reserved. Powered by SAP S/4HANA & implemented by TMC Ltd.
+            </p>
+            <div class="flex items-center gap-6">
+                <a href="#" class="text-xs text-dark-500 hover:text-dark-300 transition-colors">Privacy Policy</a>
+                <a href="#" class="text-xs text-dark-500 hover:text-dark-300 transition-colors">Terms of Use</a>
+                <a href="#" class="text-xs text-dark-500 hover:text-dark-300 transition-colors">Sitemap</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- ===== LOGIN MODAL ===== -->
+<div id="loginModal" class="modal-overlay">
+    <div class="modal-content bg-white rounded-3xl w-full max-w-md mx-4 overflow-hidden shadow-2xl">
+        <!-- Modal Header -->
+        <div class="bg-gradient-to-r from-brand-800 to-brand-600 p-8 relative overflow-hidden">
+            <div class="absolute inset-0 grid-pattern opacity-5"></div>
+            <div class="relative">
+                <button onclick="closeLoginModal()" class="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+                    <i data-lucide="x" class="w-4 h-4 text-white"></i>
+                </button>
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center">
+                        <i data-lucide="graduation-cap" class="w-7 h-7 text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">HEDP Login</h3>
+                        <p class="text-brand-200 text-xs">SAP Fiori Launchpad</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Body -->
+        <!-- 
+            PHP/MySQL Integration Note:
+            This login form should POST to a PHP file (e.g., login_handler.php) that:
+            1. Validates credentials against SAP backend or local MySQL user table
+            2. Uses prepared statements to prevent SQL injection
+            3. Implements session management with PHP sessions
+            4. Logs login attempts for security auditing
+            5. Implements rate limiting to prevent brute force attacks
+            
+            MySQL Table (if local auth):
+            CREATE TABLE users (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                sap_username VARCHAR(50) UNIQUE NOT NULL,
+                password_hash VARCHAR(255) NOT NULL,
+                role ENUM('student','faculty','staff','admin','parent') NOT NULL,
+                is_active TINYINT(1) DEFAULT 1,
+                last_login DATETIME,
+                failed_attempts INT DEFAULT 0,
+                locked_until DATETIME,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        -->
+        <form id="loginForm" class="p-8" onsubmit="handleLoginSubmit(event)">
+            <div class="mb-5">
+                <label class="block text-xs font-semibold text-dark-700 uppercase tracking-wider mb-2">SAP Username</label>
+                <div class="relative">
+                    <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-dark-400"></i>
+                    <input type="text" name="username" required placeholder="Enter your SAP username" class="login-input w-full pl-11 pr-4 py-3 rounded-xl border border-dark-200 bg-dark-50 text-sm text-dark-900 outline-none transition-all">
+                </div>
+            </div>
+            <div class="mb-5">
+                <label class="block text-xs font-semibold text-dark-700 uppercase tracking-wider mb-2">Password</label>
+                <div class="relative">
+                    <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-dark-400"></i>
+                    <input type="password" name="password" required placeholder="Enter your password" id="loginPassword" class="login-input w-full pl-11 pr-12 py-3 rounded-xl border border-dark-200 bg-dark-50 text-sm text-dark-900 outline-none transition-all">
+                    <button type="button" onclick="togglePasswordVisibility()" class="absolute right-4 top-1/2 -translate-y-1/2 text-dark-400 hover:text-dark-600 transition-colors">
+                        <i data-lucide="eye" class="w-4 h-4" id="eyeIcon"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex items-center justify-between mb-6">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" class="w-4 h-4 rounded border-dark-300 text-brand-600 focus:ring-brand-500">
+                    <span class="text-xs text-dark-600">Remember me</span>
+                </label>
+                <a href="#" class="text-xs text-brand-600 hover:text-brand-700 font-medium transition-colors">Forgot Password?</a>
+            </div>
+            <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-brand-700 to-brand-500 hover:from-brand-800 hover:to-brand-600 shadow-lg shadow-brand-500/30 transition-all flex items-center justify-center gap-2">
+                <i data-lucide="log-in" class="w-4 h-4"></i>
+                Sign In to HEDP
+            </button>
+            <div class="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-100">
+                <p class="text-xs text-amber-700 flex items-start gap-2">
+                    <i data-lucide="info" class="w-3.5 h-3.5 flex-shrink-0 mt-0.5"></i>
+                    <span>For security reasons, your session will automatically timeout after 30 minutes of inactivity. Ensure you log out when done.</span>
+                </p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ===== TOAST NOTIFICATION ===== -->
+<div id="toast" class="toast">
+    <div class="glass-dark rounded-2xl px-6 py-4 flex items-center gap-3 shadow-xl border border-white/10 max-w-sm">
+        <div id="toastIcon" class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
+            <i data-lucide="check" class="w-4 h-4 text-green-400"></i>
+        </div>
+        <div>
+            <p id="toastTitle" class="text-sm font-semibold text-white">Success</p>
+            <p id="toastMessage" class="text-xs text-dark-400">Your request has been submitted.</p>
+        </div>
+        <button onclick="hideToast()" class="ml-2 text-dark-500 hover:text-white transition-colors">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+</div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+// ==========================================
+// Initialize Lucide Icons
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+    initAnimations();
+    initCounters();
+    initParticles();
+});
+
+// ==========================================
+// Preloader
+// ==========================================
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        document.getElementById('preloader').classList.add('hidden');
+    }, 2000);
+});
+
+// ==========================================
+// GSAP Animations
+// ==========================================
+function initAnimations() {
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Reveal animations
+    gsap.utils.toArray('.reveal').forEach((el, i) => {
+        gsap.fromTo(el,
+            { opacity: 0, y: 40 },
+            {
+                opacity: 1, y: 0,
+                duration: 0.8,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 88%',
+                    toggleActions: 'play none none none'
+                },
+                delay: i % 3 * 0.1
+            }
+        );
+    });
+
+    // Hero title split animation
+    const heroTitle = document.querySelector('.hero-title');
+    if (heroTitle) {
+        gsap.fromTo(heroTitle,
+            { opacity: 0, y: 60 },
+            { opacity: 1, y: 0, duration: 1, ease: 'power4.out', delay: 2.2 }
+        );
+    }
+
+    // Stat bars animation
+    gsap.utils.toArray('.stat-bar-fill').forEach(bar => {
+        const width = bar.getAttribute('data-width');
+        ScrollTrigger.create({
+            trigger: bar,
+            start: 'top 90%',
+            onEnter: () => { bar.style.width = width + '%'; }
+        });
+    });
+
+    // Parallax orbs
+    document.addEventListener('mousemove', (e) => {
+        const x = (e.clientX / window.innerWidth - 0.5) * 2;
+        const y = (e.clientY / window.innerHeight - 0.5) * 2;
+        gsap.to('#orb1', { x: x * -20, y: y * -20, duration: 1, ease: 'power2.out' });
+        gsap.to('#orb2', { x: x * 15, y: y * 15, duration: 1.2, ease: 'power2.out' });
+        gsap.to('#orb3', { x: x * -10, y: y * 10, duration: 1.4, ease: 'power2.out' });
+    });
+}
+
+// ==========================================
+// Counter Animation
+// ==========================================
+function initCounters() {
+    const counters = document.querySelectorAll('.counter');
+    counters.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-target'));
+        ScrollTrigger.create({
+            trigger: counter,
+            start: 'top 90%',
+            onEnter: () => animateCounter(counter, target)
+        });
+    });
+}
+
+function animateCounter(element, target) {
+    const duration = 2000;
+    const start = performance.now();
+    const startValue = 0;
+
+    function update(currentTime) {
+        const elapsed = currentTime - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        const current = Math.round(startValue + (target - startValue) * eased);
+        element.textContent = current.toLocaleString();
+        if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+}
+
+// ==========================================
+// Floating Particles
+// ==========================================
+function initParticles() {
+    const container = document.getElementById('particles');
+    if (!container) return;
+    for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        const size = Math.random() * 6 + 2;
+        particle.style.cssText = `
+            width: ${size}px; height: ${size}px;
+            background: ${Math.random() > 0.5 ? '#3b82f6' : '#60a5fa'};
+            left: ${Math.random() * 100}%;
+            top: ${Math.random() * 100}%;
+            animation: float ${Math.random() * 4 + 4}s ease-in-out ${Math.random() * 2}s infinite;
+        `;
+        container.appendChild(particle);
+    }
+}
+
+// ==========================================
+// Navbar Scroll Effect
+// ==========================================
+let lastScroll = 0;
+window.addEventListener('scroll', () => {
+    const navbar = document.getElementById('navbar');
+    const scrollY = window.scrollY;
+    if (scrollY > 50) {
+        navbar.classList.add('navbar-scrolled');
+    } else {
+        navbar.classList.remove('navbar-scrolled');
+    }
+    lastScroll = scrollY;
+});
+
+// ==========================================
+// Mobile Menu
+// ==========================================
+document.getElementById('mobileToggle').addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.add('open');
+    document.getElementById('mobileOverlay').style.opacity = '1';
+    document.getElementById('mobileOverlay').style.visibility = 'visible';
+});
+
+function closeMobileMenu() {
+    document.getElementById('mobileMenu').classList.remove('open');
+    document.getElementById('mobileOverlay').style.opacity = '0';
+    document.getElementById('mobileOverlay').style.visibility = 'hidden';
+}
+
+document.getElementById('mobileClose').addEventListener('click', closeMobileMenu);
+
+document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', closeMobileMenu);
+});
+
+// ==========================================
+// Service Tabs
+// ==========================================
+document.querySelectorAll('.service-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        // Remove active from all tabs
+        document.querySelectorAll('.service-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        // Show corresponding panel
+        const targetTab = tab.getAttribute('data-tab');
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+            panel.classList.add('hidden');
+            panel.classList.remove('active');
+        });
+        const targetPanel = document.querySelector(`[data-panel="${targetTab}"]`);
+        if (targetPanel) {
+            targetPanel.classList.remove('hidden');
+            targetPanel.classList.add('active');
+            // Animate in
+            gsap.fromTo(targetPanel, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' });
+        }
+    });
+});
+
+// ==========================================
+// FAQ Accordion
+// ==========================================
+function toggleFaq(button) {
+    const item = button.parentElement;
+    const answer = item.querySelector('.faq-answer');
+    const icon = button.querySelector('.faq-icon');
+    const isOpen = answer.classList.contains('open');
+
+    // Close all
+    document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
+    document.querySelectorAll('.faq-icon').forEach(i => i.classList.remove('rotated'));
+
+    // Toggle current
+    if (!isOpen) {
+        answer.classList.add('open');
+        icon.classList.add('rotated');
+    }
+}
+
+// ==========================================
+// Login Modal
+// ==========================================
+function openLoginModal() {
+    document.getElementById('loginModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    closeMobileMenu();
+}
+
+function closeLoginModal() {
+    document.getElementById('loginModal').classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+document.getElementById('loginModal').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('loginModal')) closeLoginModal();
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeLoginModal();
+});
+
+// ==========================================
+// Password Visibility Toggle
+// ==========================================
+function togglePasswordVisibility() {
+    const input = document.getElementById('loginPassword');
+    const icon = document.getElementById('eyeIcon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+    } else {
+        input.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+    }
+    lucide.createIcons();
+}
+
+// ==========================================
+// Copy URL
+// ==========================================
+function copyUrl() {
+    navigator.clipboard.writeText('https://hedp.tmcltd.com:7000/sap/bc/ui2/flp').then(() => {
+        showToast('Copied!', 'Portal URL copied to clipboard.', 'success');
+    }).catch(() => {
+        showToast('Error', 'Failed to copy URL.', 'error');
+    });
+}
+
+// ==========================================
+// Toast Notification
+// ==========================================
+function showToast(title, message, type = 'success') {
+    const toast = document.getElementById('toast');
+    const toastIcon = document.getElementById('toastIcon');
+    const toastTitle = document.getElementById('toastTitle');
+    const toastMessage = document.getElementById('toastMessage');
+
+    toastTitle.textContent = title;
+    toastMessage.textContent = message;
+
+    if (type === 'success') {
+        toastIcon.className = 'w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0';
+        toastIcon.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-green-400"></i>';
+    } else if (type === 'error') {
+        toastIcon.className = 'w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0';
+        toastIcon.innerHTML = '<i data-lucide="x" class="w-4 h-4 text-red-400"></i>';
+    } else if (type === 'info') {
+        toastIcon.className = 'w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0';
+        toastIcon.innerHTML = '<i data-lucide="info" class="w-4 h-4 text-blue-400"></i>';
+    }
+
+    lucide.createIcons();
+    toast.classList.add('show');
+    setTimeout(hideToast, 4000);
+}
+
+function hideToast() {
+    document.getElementById('toast').classList.remove('show');
+}
+
+// ==========================================
+// Form Handlers (Replace with PHP endpoints)
+// ==========================================
+function handleLoginSubmit(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginSubmitBtn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<svg class="animate-spin w-4 h-4" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Authenticating...';
+    btn.disabled = true;
+
+    // Simulate authentication (Replace with actual PHP endpoint)
+    setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        lucide.createIcons();
+        // In production: redirect to SAP Fiori or show error
+        showToast('Authentication Demo', 'In production, this connects to your PHP login handler which validates against SAP/MySQL.', 'info');
+        closeLoginModal();
+    }, 2000);
+}
+
+function handleContactSubmit(e) {
+    e.preventDefault();
+    const btn = document.getElementById('contactSubmitBtn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<svg class="animate-spin w-4 h-4" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Submitting...';
+    btn.disabled = true;
+
+    // Simulate submission (Replace with actual PHP endpoint)
+    setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        lucide.createIcons();
+        e.target.reset();
+        showToast('Request Submitted!', 'Your support request has been received. We\'ll respond within 24 hours.', 'success');
+    }, 1500);
+}
+
+// ==========================================
+// Smooth Scroll for Anchor Links
+// ==========================================
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            const offset = 80;
+            const top = target.getBoundingClientRect().top + window.scrollY - offset;
+            window.scrollTo({ top, behavior: 'smooth' });
+        }
+    });
+});
+</script>
+
+</body>
+</html>
