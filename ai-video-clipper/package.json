@@ -1,0 +1,26 @@
+{
+  "name": "ai-video-clipper",
+  "version": "1.0.0",
+  "description": "Turn any long-form video URL into ranked, high-retention vertical short clips using chunked ingestion, map-reduce transcript scoring, and ffmpeg.",
+  "type": "module",
+  "bin": {
+    "aivc": "src/cli.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsx --test test/*.test.ts",
+    "clip": "tsx src/cli.ts",
+    "demo": "tsx src/cli.ts demo"
+  },
+  "dependencies": {
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
